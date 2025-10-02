@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ルーレットアプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .mode-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .mode-toggle label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .mode-toggle input[type="radio"] {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+        }
+
+        select:disabled {
+            background: #e9ecef;
+            cursor: not-allowed;
+        }
+
+        .button-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .roulette-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto 30px;
+        }
+
+        .roulette-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .arrow {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #ff4757;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+            z-index: 10;
+        }
+
+        .result-section {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            min-height: 100px;
+        }
+
+        .result-title {
+            font-size: 1.5em;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .result-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .spinning {
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .roulette-container {
+                width: 300px;
+                height: 300px;
+            }
+
+            button {
+                padding: 12px 40px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎰 ルーレットアプリ</h1>
+
+        <div class="input-section">
+            <label for="items">項目を入力してください（1行に1項目）:</label>
+            <textarea id="items" placeholder="例：&#10;りんご&#10;バナナ&#10;オレンジ&#10;ぶどう"></textarea>
+        </div>
+
+        <div class="mode-section">
+            <label style="margin-bottom: 15px;">モード選択:</label>
+            <div class="mode-toggle">
+                <label>
+                    <input type="radio" name="mode" value="fair" checked>
+                    公平モード（完全ランダム）
+                </label>
+                <label>
+                    <input type="radio" name="mode" value="rigged">
+                    指定モード（特定の項目を当選）
+                </label>
+            </div>
+            <div id="riggedOptions" style="display: none;">
+                <label for="targetItem">当選させる項目:</label>
+                <select id="targetItem" disabled>
+                    <option value="">項目を選択してください</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="button-section">
+            <button id="spinBtn">スタート！</button>
+        </div>
+
+        <div class="roulette-container">
+            <div class="arrow"></div>
+            <canvas id="rouletteCanvas" width="400" height="400"></canvas>
+        </div>
+
+        <div class="result-section">
+            <div class="result-title">結果</div>
+            <div id="result" class="result-value">-</div>
+        </div>
+    </div>
+
+    <script>
+        const itemsTextarea = document.getElementById('items');
+        const spinBtn = document.getElementById('spinBtn');
+        const canvas = document.getElementById('rouletteCanvas');
+        const ctx = canvas.getContext('2d');
+        const resultDiv = document.getElementById('result');
+        const modeRadios = document.querySelectorAll('input[name="mode"]');
+        const riggedOptions = document.getElementById('riggedOptions');
+        const targetItemSelect = document.getElementById('targetItem');
+
+        let items = [];
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        const colors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
+            '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B88B', '#AAB7B8'
+        ];
+
+        modeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'rigged') {
+                    riggedOptions.style.display = 'block';
+                    updateTargetItemSelect();
+                } else {
+                    riggedOptions.style.display = 'none';
+                }
+            });
+        });
+
+        itemsTextarea.addEventListener('input', () => {
+            updateTargetItemSelect();
+        });
+
+        function updateTargetItemSelect() {
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            const text = itemsTextarea.value.trim();
+            const newItems = text.split('\n').filter(item => item.trim() !== '');
+
+            targetItemSelect.innerHTML = '<option value="">項目を選択してください</option>';
+            newItems.forEach((item, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = item;
+                targetItemSelect.appendChild(option);
+            });
+
+            targetItemSelect.disabled = mode !== 'rigged' || newItems.length === 0;
+        }
+
+        function drawRoulette() {
+            if (items.length === 0) return;
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 190;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const anglePerItem = (2 * Math.PI) / items.length;
+
+            items.forEach((item, index) => {
+                const startAngle = index * anglePerItem + currentRotation;
+                const endAngle = startAngle + anglePerItem;
+
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = colors[index % colors.length];
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + anglePerItem / 2);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 16px sans-serif';
+                ctx.fillText(item, radius * 0.6, 5);
+                ctx.restore();
+            });
+
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 30, 0, 2 * Math.PI);
+            ctx.fillStyle = '#333';
+            ctx.fill();
+        }
+
+        function spin() {
+            if (isSpinning) return;
+
+            const text = itemsTextarea.value.trim();
+            if (!text) {
+                alert('項目を入力してください！');
+                return;
+            }
+
+            items = text.split('\n').filter(item => item.trim() !== '');
+            if (items.length === 0) {
+                alert('有効な項目を入力してください！');
+                return;
+            }
+
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            let targetIndex;
+
+            if (mode === 'rigged') {
+                const selectedTarget = targetItemSelect.value;
+                if (selectedTarget === '') {
+                    alert('当選させる項目を選択してください！');
+                    return;
+                }
+                targetIndex = parseInt(selectedTarget);
+            } else {
+                targetIndex = Math.floor(Math.random() * items.length);
+            }
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            resultDiv.textContent = '-';
+
+            const spins = 5 + Math.random() * 3;
+            const anglePerItem = (2 * Math.PI) / items.length;
+            const targetAngle = targetIndex * anglePerItem;
+            const totalRotation = spins * 2 * Math.PI - targetAngle + (Math.PI / 2);
+
+            const startRotation = currentRotation;
+            const startTime = Date.now();
+            const duration = 3000;
+
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                currentRotation = startRotation + totalRotation * easeOut;
+
+                drawRoulette();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    currentRotation = currentRotation % (2 * Math.PI);
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    resultDiv.textContent = items[targetIndex];
+                }
+            }
+
+            animate();
+        }
+
+        spinBtn.addEventListener('click', spin);
+
+        drawRoulette();
+    </script>
+</body>
+</html>
